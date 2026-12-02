@@ -89,7 +89,7 @@ const textInputs = {
 // Text from a section hidden by card type (Spell/Amulet) counts as empty in renders, saves and word counts
 function textOf(key) {
   const el = textInputs[key];
-  return el && !el.closest('.hide-section') ? el.value.trim() : "";
+  return el && !el.closest('.hide-section,[style*="display: none"]') ? el.value.trim() : "";
 }
 
 // --- Crest and Faith uploads ---
@@ -3037,7 +3037,19 @@ if (globalResetBtn) {
 
   const PG = { balance: 0, home: 1, workshop: 2 }, nav = window.navigateTo;
   if (typeof nav === 'function') {
-    window.navigateTo = function (p) { (fx || root).style.setProperty('--pg', PG[p] ?? 1); page = p; paint(); markNav(p); return nav.apply(this, arguments); };
+    let moveT;
+    window.navigateTo = function (p) {
+      const self = this, args = arguments;
+      markNav(p);
+      root.classList.add('nav-moving');      // promote layers a frame early, pause shimmer
+      clearTimeout(moveT);
+      moveT = setTimeout(() => { root.classList.remove('nav-moving'); page = p; paint(); }, 850); // recolor after the slide, not during
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        (fx || root).style.setProperty('--pg', PG[p] ?? 1);
+        root.dataset.page = p;
+        nav.apply(self, args);
+      }));
+    };
   }
 
   const spot = fx && fx.querySelector('.spot');
