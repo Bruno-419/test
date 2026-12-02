@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#07080f">
-  <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script>document.documentElement.dataset.page="home";try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
   <title>Shadowverse: Worlds Beyond Card Generator</title>
 
   <link rel="stylesheet" href="style.css">
@@ -575,6 +575,7 @@
           signatureOption.disabled = false;
         }
       }
+    if (typeof updateLiveWordCount === 'function') updateLiveWordCount();
     }
 
     // Reset Button Logic
@@ -584,7 +585,8 @@
             el.value = el.defaultValue || ''; 
         });
         document.querySelectorAll('select').forEach(el => {
-            el.selectedIndex = 0;
+            const d = Array.from(el.options).findIndex(o => o.defaultSelected);
+            el.selectedIndex = d >= 0 ? d : 0; // honor each dropdown's own default (Rarity = Legendary)
         });
         document.querySelectorAll('input[type="checkbox"]').forEach(el => {
             el.checked = el.defaultChecked;
